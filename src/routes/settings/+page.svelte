@@ -290,6 +290,31 @@
 						/>
 						<span class="hint">Shelf cards introduced each day (default 20).</span>
 					</label>
+					<label class="flex flex-col items-start gap-1">
+						<span class="label-text">Cards per session</span>
+						<input
+							type="number"
+							min="0"
+							max="500"
+							class="input w-32"
+							bind:value={settings.cards_per_session}
+						/>
+						<span class="hint"
+							>Most cards in one Study session, within the minutes budget. 0 for no limit (default
+							20).</span
+						>
+					</label>
+					<label class="flex flex-col items-start gap-1">
+						<span class="label-text">Cram cards</span>
+						<input
+							type="number"
+							min="1"
+							max="500"
+							class="input w-32"
+							bind:value={settings.cram_cards}
+						/>
+						<span class="hint">How many cards Cram starts with (default 20).</span>
+					</label>
 					<div class="divider my-1"></div>
 					<label class="flex flex-col items-start gap-1">
 						<span class="label-text"

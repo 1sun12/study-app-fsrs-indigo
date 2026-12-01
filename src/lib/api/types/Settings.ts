@@ -16,6 +16,14 @@ daily_minutes: number,
  */
 new_per_day: number, 
 /**
+ * Most cards in one Study session, on top of the minutes budget; 0 = no limit.
+ */
+cards_per_session: number, 
+/**
+ * What the Cram panel's card count starts at.
+ */
+cram_cards: number, 
+/**
  * Editor memory (§9.1): what the next new card starts with.
  */
 card_defaults: CardDefaults, media_limits: MediaLimits, theme: Theme, 

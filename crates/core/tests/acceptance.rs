@@ -364,3 +364,58 @@ fn kickoff_prompt_3_scenario() {
             .is_empty()
     );
 }
+
+#[test]
+fn study_session_stops_at_the_card_cap() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = Db::open(&dir.path().join("indigo.sqlite")).unwrap();
+    let cfg = SchedConfig::default();
+    let now = utc("2026-04-01T12:00:00Z");
+    let today = now.date_naive();
+    let cat = Category {
+        id: String::new(),
+        name: "C".into(),
+        syntax: None,
+        color: None,
+        position: 0,
+        modified_at: now,
+        deleted_at: None,
+    };
+    let cat = save_category(&db, cat, now).unwrap().id;
+    for i in 0..5 {
+        let step = tool_step(&format!("Q{i}"), &[], vec![]);
+        save_card(
+            &db,
+            card(&format!("Card {i}"), &cat, vec![step]),
+            now,
+            DEV,
+            &cfg,
+            false,
+        )
+        .unwrap();
+    }
+    planner::introduce(&db, today, now, DEV).unwrap();
+    let with_cap = |n: u32| {
+        let mut s = db.settings().unwrap();
+        s.cards_per_session = n;
+        db.setting_set(indigo_core::settings::KEY_SETTINGS, &s)
+            .unwrap();
+    };
+
+    with_cap(3);
+    assert_eq!(
+        planner::build(&db, today, now, false).unwrap().items.len(),
+        3
+    );
+    assert_eq!(
+        planner::build(&db, today, now, true).unwrap().items.len(),
+        5,
+        "keep going ignores the cap"
+    );
+    with_cap(0);
+    assert_eq!(
+        planner::build(&db, today, now, false).unwrap().items.len(),
+        5,
+        "0 means no limit"
+    );
+}

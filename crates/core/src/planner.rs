@@ -181,13 +181,19 @@ pub fn build(
     let singles = interleave_categories(singles);
 
     let mut budget = f64::from(settings.daily_minutes);
+    let cap = match settings.cards_per_session {
+        0 => usize::MAX,
+        n => n as usize,
+    };
+    // Room for one more card: within the minutes budget and the card cap, or "keep going".
+    let room = |budget: f64, queued: usize| include_all || (budget > 0.0 && queued < cap);
     let mut items = Vec::new();
     let mut counts = PlanCounts::default();
     let mut more_due = 0u32;
     let mut queued: HashSet<String> = HashSet::new();
 
     for c in &singles {
-        if include_all || budget > 0.0 {
+        if room(budget, items.len()) {
             budget -= c.est;
             counts.quick += 1;
             queued.insert(c.card.id.clone());
@@ -197,8 +203,8 @@ pub fn build(
         }
     }
     for (i, c) in multis.iter().enumerate() {
-        // Always include at least one project when any is due.
-        if include_all || budget > 0.0 || i == 0 {
+        // Always include at least one project when any is due, unless the card cap is full.
+        if room(budget, items.len()) || (i == 0 && items.len() < cap) {
             budget -= c.est;
             counts.projects += 1;
             queued.insert(c.card.id.clone());
@@ -208,7 +214,7 @@ pub fn build(
         }
     }
     for c in &fresh {
-        if include_all || budget > 0.0 {
+        if room(budget, items.len()) {
             budget -= c.est;
             counts.new += 1;
             queued.insert(c.card.id.clone());
@@ -219,7 +225,7 @@ pub fn build(
         if queued.contains(&card_id) || busy.contains(&card_id) {
             continue;
         }
-        if !(include_all || budget > 0.0) {
+        if !room(budget, items.len()) {
             break;
         }
         let Some(card) = db.get_card(&card_id)? else {

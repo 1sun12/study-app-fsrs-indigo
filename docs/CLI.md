@@ -166,7 +166,7 @@ To attach: import the file, then add to a step's `media`:
 
 | Command | Arguments | Returns |
 |---|---|---|
-| `settings_get` | — | Device settings: `daily_minutes`, `new_per_day`, `theme`, `editor`, `media_limits`, `tags`, `saved_filters`, … |
+| `settings_get` | — | Device settings: `daily_minutes`, `new_per_day`, `cards_per_session` (0 = no limit), `cram_cards`, `theme`, `editor`, `media_limits`, `tags`, `saved_filters`, … |
 | `settings_set` | `settings`: the whole object from `settings_get`, changed | `{ok}`. The sync repository is always kept as it is. |
 | `sched_config_get` | — | Scheduling constants, e.g. `desired_retention` (0.40–0.99, default 0.90), `max_interval_days`. |
 | `sched_config_set` | `config`: the whole object, changed | `{ok}`. Recomputes every card's due date from its history. Only when the user asks. |

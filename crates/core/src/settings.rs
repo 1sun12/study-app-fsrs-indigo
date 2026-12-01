@@ -122,6 +122,10 @@ pub struct Settings {
     pub daily_minutes: u32,
     /// Shelf cards introduced per day (§9.3, owner default 20).
     pub new_per_day: u32,
+    /// Most cards in one Study session, on top of the minutes budget; 0 = no limit.
+    pub cards_per_session: u32,
+    /// What the Cram panel's card count starts at.
+    pub cram_cards: u32,
     /// Editor memory (§9.1): what the next new card starts with.
     pub card_defaults: CardDefaults,
     pub media_limits: MediaLimits,
@@ -157,6 +161,8 @@ impl Default for Settings {
         Settings {
             daily_minutes: 30,
             new_per_day: 20,
+            cards_per_session: 20,
+            cram_cards: 20,
             card_defaults: CardDefaults::default(),
             media_limits: MediaLimits::default(),
             theme: Theme::System,

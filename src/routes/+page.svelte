@@ -9,10 +9,9 @@
 	import Bars from '#lib/components/charts/Bars.svelte';
 	import { cardModal } from '#lib/cardModal.svelte';
 	import { duration } from '#lib/duration';
+	import { prefs } from '#lib/prefs.svelte';
 	import { session } from '#lib/study/session.svelte';
 	import { toast } from '#lib/toast.svelte';
-
-	const CRAM_DEFAULT = 20;
 
 	let plan = $state<SessionPlan | null>(null);
 	let stats = $state<StatsOverview | null>(null);
@@ -20,7 +19,7 @@
 	let loading = $state(true);
 	let cramOpen = $state(false);
 	let cramCategory = $state('');
-	let cramCount = $state(CRAM_DEFAULT);
+	let cramCount = $state(20);
 
 	async function load() {
 		loading = true;
@@ -169,7 +168,10 @@
 					class:btn-lg={left > 0}
 					aria-expanded={cramOpen}
 					title="Practise any cards; due dates stay as they are"
-					onclick={() => (cramOpen = !cramOpen)}><Zap class="size-4" />Cram</button
+					onclick={() => {
+						cramOpen = !cramOpen;
+						if (cramOpen) cramCount = prefs.settings?.cram_cards || 20;
+					}}><Zap class="size-4" />Cram</button
 				>
 			{/if}
 		</div>
