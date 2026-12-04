@@ -192,12 +192,8 @@
 				await nextItem();
 			} else if (view) {
 				if (!stepDone) view = await api.attemptStepComplete(view.attempt.id, step.id, checked);
-				const { flagged_step_ids: flagged } = await api.attemptFinish(view.attempt.id, g);
+				await api.attemptFinish(view.attempt.id, g);
 				syncStore.now();
-				if (flagged.length)
-					toast.info(
-						`${flagged.length === 1 ? 'One step' : 'Some steps'} will come back as a drill.`
-					);
 				await next();
 			}
 		} catch (e) {
