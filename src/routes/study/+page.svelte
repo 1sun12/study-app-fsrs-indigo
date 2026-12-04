@@ -2,7 +2,7 @@
 	// Study (SPEC §8.2, D-16, D-17): each step PROMPT → REVEAL → next step; after the last one the
 	// user grades the whole card 1–4 (owner ruling 2026-11-14: their grade alone schedules it;
 	// checklist ticks are reminders kept for Stats). Grading goes straight to the next card; the
-	// grade buttons already say when each grade brings it back. Esc pauses. Every transition is
+	// grade buttons already say when each grade brings it back. Esc stops. Every transition is
 	// persisted.
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -291,8 +291,8 @@
 			'.cm-editor, input:not([type="checkbox"]), textarea, [contenteditable]'
 		);
 		if (e.key === 'Escape') {
-			// With Vim on, Esc in an editor means "normal mode", not "pause".
-			if (prefs.settings?.editor.vim && inField?.closest('.cm-editor')) return;
+			// With Vim on, Esc in an editor means "normal mode"; Shift+Esc (unbound in Vim) stops.
+			if (prefs.settings?.editor.vim && inField?.closest('.cm-editor') && !e.shiftKey) return;
 			e.preventDefault();
 			pause();
 			return;
@@ -360,7 +360,7 @@
 			>
 		{/if}
 		<button type="button" class="btn btn-ghost btn-sm" onclick={pause}>
-			Pause <kbd class="ml-1 kbd kbd-xs">Esc</kbd>
+			Stop <kbd class="ml-1 kbd kbd-xs">Esc</kbd>
 		</button>
 	</header>
 

@@ -139,7 +139,7 @@ cd indigo
 * Grade the whole card at the end: **Forgot**, **Hard**, **Good** or **Easy** (or `1`–`4`)
 * Every grade button shows when you'll see the card again, so there are no surprises
 * Steps you keep missing get flagged as weak and come back as short drills
-* `Esc` pauses. You can pick it back up later, half-typed answer included, and the timer only counts time you actually spent on it
+* `Esc` stops (`Shift+Esc` from inside an editor in Vim mode). You can pick it back up later, half-typed answer included, and the timer only counts time you actually spent on it
 
 ### Adding a card
 
@@ -259,7 +259,8 @@ The "can't" column is on purpose:
 * `Ctrl+Shift+Enter` save and start the next card
 * `1` `2` `3` `4` Forgot, Hard, Good, Easy
 * `Space` tick the focused checklist item
-* `Esc` pause the session, or close the card editor, a dialog or a zoomed image
+* `Esc` stop the session, or close the card editor, a dialog or a zoomed image
+* `Shift+Esc` stop the session from inside an editor in Vim mode
 
 On a Mac, use `Cmd` instead of `Ctrl`.
 
