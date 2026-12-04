@@ -373,7 +373,7 @@
 				<p class="opacity-70">{session.done} item{session.done === 1 ? '' : 's'} reviewed.</p>
 				{#if session.plan && session.plan.more_due > 0}
 					<button type="button" class="btn btn-primary" onclick={keepGoing}>
-						{session.plan.more_due} more due — keep going?
+						{session.plan.more_due} more due - keep going?
 					</button>
 				{/if}
 				<a href="/" class="btn btn-ghost" onclick={() => session.clear()}>Back to Today</a>
