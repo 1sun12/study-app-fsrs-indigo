@@ -1,7 +1,9 @@
 <script lang="ts">
 	// Study (SPEC §8.2, D-16, D-17): each step PROMPT → REVEAL → next step; after the last one the
 	// user grades the whole card 1–4 (owner ruling 2026-11-14: their grade alone schedules it;
-	// checklist ticks are reminders kept for Stats). Esc pauses. Every transition is persisted.
+	// checklist ticks are reminders kept for Stats). Grading goes straight to the next card; the
+	// grade buttons already say when each grade brings it back. Esc pauses. Every transition is
+	// persisted.
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -11,8 +13,7 @@
 		type AttemptView,
 		type Card,
 		type Category,
-		type Grade,
-		type Summary
+		type Grade
 	} from '#lib/api';
 	import { Pencil } from '@lucide/svelte';
 	import { cardModal } from '#lib/cardModal.svelte';
@@ -29,7 +30,7 @@
 	import { syncStore } from '#lib/sync.svelte';
 	import { toast } from '#lib/toast.svelte';
 
-	type Phase = 'loading' | 'prompt' | 'reveal' | 'summary' | 'done';
+	type Phase = 'loading' | 'prompt' | 'reveal' | 'done';
 
 	let phase = $state<Phase>('loading');
 	let view = $state<AttemptView | null>(null);
@@ -38,7 +39,6 @@
 	let stepIndex = $state(0);
 	let typed = $state('');
 	let checked = $state<string[]>([]);
-	let summary = $state<Summary | null>(null);
 	let singleMode = $state(false);
 	let categories = $state<Category[]>([]);
 	let zoom = $state<{ url: string; caption: string | null } | null>(null);
@@ -192,9 +192,13 @@
 				await nextItem();
 			} else if (view) {
 				if (!stepDone) view = await api.attemptStepComplete(view.attempt.id, step.id, checked);
-				summary = await api.attemptFinish(view.attempt.id, g);
+				const { flagged_step_ids: flagged } = await api.attemptFinish(view.attempt.id, g);
 				syncStore.now();
-				phase = 'summary';
+				if (flagged.length)
+					toast.info(
+						`${flagged.length === 1 ? 'One step' : 'Some steps'} will come back as a drill.`
+					);
+				await next();
 			}
 		} catch (e) {
 			toast.error(errorMessage(e));
@@ -246,7 +250,6 @@
 	}
 
 	async function next() {
-		summary = null;
 		view = null;
 		step = null;
 		preview = null;
@@ -259,7 +262,7 @@
 	}
 
 	async function pause() {
-		if (view && phase !== 'summary' && phase !== 'done') {
+		if (view && phase !== 'done') {
 			try {
 				await api.attemptPause(
 					view.attempt.id,
@@ -314,9 +317,6 @@
 			} else if (phase === 'reveal' && !lastStep) {
 				e.preventDefault();
 				nextStep();
-			} else if (phase === 'summary') {
-				e.preventDefault();
-				next();
 			}
 		}
 	}
@@ -381,32 +381,6 @@
 					</button>
 				{/if}
 				<a href="/" class="btn btn-ghost" onclick={() => session.clear()}>Back to Today</a>
-			</div>
-		</div>
-	{:else if phase === 'summary' && summary}
-		<div class="card bg-base-100 shadow-sm">
-			<div class="card-body">
-				<h2 class="card-title text-2xl">
-					{GRADES.find((g) => g.grade === summary?.grade)?.label}
-				</h2>
-				{#if summary.cram}
-					<p>Cram run: due dates and weak-step flags are unchanged.</p>
-				{:else}
-					<p>
-						Back <strong>{whenBack(summary.interval_days)}</strong> ({summary.due_day}); review #{summary.reps}.
-					</p>
-				{/if}
-				{#if summary.flagged_step_ids.length}
-					<p class="text-sm">
-						<span class="badge badge-xs badge-warning">weak step</span>
-						{summary.flagged_step_ids.length === 1 ? 'One step' : 'Some steps'} will come back as a drill.
-					</p>
-				{/if}
-				<div class="mt-4 card-actions">
-					<button type="button" class="btn btn-primary" onclick={next}>
-						{singleMode ? 'Back to Today' : 'Next'} <kbd class="ml-1 kbd kbd-xs">↵</kbd>
-					</button>
-				</div>
 			</div>
 		</div>
 	{:else if step}

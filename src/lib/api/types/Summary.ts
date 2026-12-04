@@ -3,7 +3,7 @@ import type { Grade } from "./Grade";
 import type { StepScore } from "./StepScore";
 
 /**
- * What the SUMMARY screen shows after the last step (§8.2).
+ * What finishing a card reports (§8.2): its new schedule and any steps flagged weak.
  */
 export type Summary = { grade: Grade, score: number, step_scores: Array<StepScore>, interval_days: number, due_day: string, flagged_step_ids: Array<string>, reps: number, 
 /**

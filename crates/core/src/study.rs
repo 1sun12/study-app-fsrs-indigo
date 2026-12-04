@@ -29,7 +29,7 @@ pub struct StepScore {
     pub score: f64,
 }
 
-/// What the SUMMARY screen shows after the last step (§8.2).
+/// What finishing a card reports (§8.2): its new schedule and any steps flagged weak.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct Summary {
