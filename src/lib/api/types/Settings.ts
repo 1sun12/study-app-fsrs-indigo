@@ -28,6 +28,10 @@ cram_cards: number,
  */
 card_defaults: CardDefaults, media_limits: MediaLimits, theme: Theme, 
 /**
+ * OKLCH hue of the primary colour in both themes (277 = indigo).
+ */
+accent_hue: number, 
+/**
  * Minimal UI mode: sidebar locked collapsed, helper text hidden (owner ruling 2026-11-12).
  */
 minimal_ui: boolean, editor: EditorSettings, sync: SyncSettings, 

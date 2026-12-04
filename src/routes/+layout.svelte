@@ -22,6 +22,8 @@
 	});
 	$effect(() => {
 		document.documentElement.classList.toggle('minimal', prefs.settings?.minimal_ui ?? false);
+		const hue = prefs.settings?.accent_hue;
+		if (hue !== undefined) document.documentElement.style.setProperty('--accent-hue', String(hue));
 	});
 </script>
 

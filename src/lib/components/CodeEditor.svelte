@@ -5,6 +5,7 @@
 	// Python, OWNER-REVIEW R-03; shader languages use C++).
 	import { onMount } from 'svelte';
 	import { EditorView, basicSetup, minimalSetup } from 'codemirror';
+	import { autocompletion } from '@codemirror/autocomplete';
 	import { Compartment, EditorState } from '@codemirror/state';
 	import { keymap, placeholder as cmPlaceholder } from '@codemirror/view';
 	import { LanguageDescription, indentUnit, syntaxHighlighting } from '@codemirror/language';
@@ -12,6 +13,7 @@
 	import { languages } from '@codemirror/language-data';
 	import { vim } from '@replit/codemirror-vim';
 	import { prefs } from '#lib/prefs.svelte';
+	import { vimTab } from '#lib/vimTab';
 
 	let {
 		value = $bindable(''),
@@ -54,6 +56,9 @@
 	};
 	const keymapComp = new Compartment();
 	const tabComp = new Compartment();
+	const completeComp = new Compartment();
+	// basicSetup always brings autocompletion; no sources keeps its popup from ever opening.
+	const noCompletion = autocompletion({ override: [] });
 
 	function tabExtension(width: number) {
 		return [EditorState.tabSize.of(width), indentUnit.of(' '.repeat(width))];
@@ -66,7 +71,7 @@
 				doc: value,
 				extensions: [
 					// Vim must precede the other keymaps; Mod-Enter must beat insertBlankLine.
-					keymapComp.of(prefs.settings?.editor.vim ? vim() : []),
+					keymapComp.of(prefs.settings?.editor.vim ? [vim(), vimTab] : []),
 					keymap.of([
 						{
 							key: 'Mod-Enter',
@@ -83,6 +88,7 @@
 					syntaxHighlighting(classHighlighter),
 					lang.of([]),
 					tabComp.of(tabExtension(prefs.settings?.editor.tab_width ?? 4)),
+					completeComp.of(prefs.settings?.editor.autocomplete ? [] : noCompletion),
 					EditorState.readOnly.of(readonly),
 					EditorView.updateListener.of((u) => {
 						if (u.docChanged) value = u.state.doc.toString();
@@ -113,8 +119,9 @@
 		if (!v || !editor) return;
 		v.dispatch({
 			effects: [
-				keymapComp.reconfigure(editor.vim ? vim() : []),
-				tabComp.reconfigure(tabExtension(editor.tab_width))
+				keymapComp.reconfigure(editor.vim ? [vim(), vimTab] : []),
+				tabComp.reconfigure(tabExtension(editor.tab_width)),
+				completeComp.reconfigure(editor.autocomplete ? [] : noCompletion)
 			]
 		});
 	});

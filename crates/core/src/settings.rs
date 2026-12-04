@@ -41,6 +41,8 @@ pub enum Theme {
 pub struct EditorSettings {
     pub vim: bool,
     pub tab_width: u32,
+    /// Completion popups in code editors; off so typed answers come from memory.
+    pub autocomplete: bool,
 }
 
 impl Default for EditorSettings {
@@ -48,6 +50,7 @@ impl Default for EditorSettings {
         EditorSettings {
             vim: false,
             tab_width: 4,
+            autocomplete: false,
         }
     }
 }
@@ -130,6 +133,8 @@ pub struct Settings {
     pub card_defaults: CardDefaults,
     pub media_limits: MediaLimits,
     pub theme: Theme,
+    /// OKLCH hue of the primary colour in both themes (277 = indigo).
+    pub accent_hue: u32,
     /// Minimal UI mode: sidebar locked collapsed, helper text hidden (owner ruling 2026-11-12).
     pub minimal_ui: bool,
     pub editor: EditorSettings,
@@ -166,6 +171,7 @@ impl Default for Settings {
             card_defaults: CardDefaults::default(),
             media_limits: MediaLimits::default(),
             theme: Theme::System,
+            accent_hue: 277,
             minimal_ui: false,
             editor: EditorSettings::default(),
             sync: SyncSettings::default(),

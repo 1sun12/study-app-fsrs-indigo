@@ -411,11 +411,37 @@
 					<p class="hint">
 						Keeps the side rail collapsed and hides helper text like this line. Tooltips stay.
 					</p>
+					<div class="flex flex-col items-start gap-1">
+						<span class="label-text">Accent colour</span>
+						<div class="flex items-center gap-3">
+							<input
+								type="range"
+								min="0"
+								max="359"
+								class="hue-range range w-72 range-primary [--range-fill:0]"
+								aria-label="Accent hue"
+								bind:value={settings.accent_hue}
+							/>
+							<button
+								type="button"
+								class="btn btn-ghost btn-sm"
+								disabled={settings.accent_hue === 277}
+								onclick={() => settings && (settings.accent_hue = 277)}>Reset</button
+							>
+						</div>
+						<span class="hint">Buttons, links and highlights, light and dark (default indigo).</span
+						>
+					</div>
 				{:else if section === 'Editor'}
 					<label class="label cursor-pointer justify-start gap-3">
 						<input type="checkbox" class="toggle" bind:checked={settings.editor.vim} />
 						<span>Vim keys in every editor (prompts, answers, code)</span>
 					</label>
+					<label class="label cursor-pointer justify-start gap-3">
+						<input type="checkbox" class="toggle" bind:checked={settings.editor.autocomplete} />
+						<span>Autocomplete in code editors</span>
+					</label>
+					<p class="hint">Off by default, so typed answers come from memory.</p>
 					<label class="flex flex-col items-start gap-1">
 						<span class="label-text">Tab width</span>
 						<input
