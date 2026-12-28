@@ -9,8 +9,10 @@
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import KeyHelp from '#lib/components/KeyHelp.svelte';
 	import Sidebar from '#lib/components/Sidebar.svelte';
+	import { colorVars } from '#lib/colors';
 	import { prefs } from '#lib/prefs.svelte';
 	import { syncStore } from '#lib/sync.svelte';
+	import { theme } from '#lib/theme.svelte';
 	import { toast } from '#lib/toast.svelte';
 	import type { LayoutProps } from './$types';
 
@@ -24,6 +26,12 @@
 		document.documentElement.classList.toggle('minimal', prefs.settings?.minimal_ui ?? false);
 		const hue = prefs.settings?.accent_hue;
 		if (hue !== undefined) document.documentElement.style.setProperty('--accent-hue', String(hue));
+	});
+	$effect(() => {
+		const style = document.documentElement.style;
+		const vars = Object.entries(colorVars(prefs.settings?.colors?.[theme.mode], theme.mode));
+		for (const [name, value] of vars) style.setProperty(name, value);
+		return () => vars.forEach(([name]) => style.removeProperty(name));
 	});
 </script>
 

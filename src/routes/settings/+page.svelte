@@ -14,6 +14,7 @@
 		type Settings
 	} from '#lib/api';
 	import CategoriesManager from '#lib/components/CategoriesManager.svelte';
+	import ColorsEditor from '#lib/components/ColorsEditor.svelte';
 	import PackImport from '#lib/components/PackImport.svelte';
 	import TagsManager from '#lib/components/TagsManager.svelte';
 	import { prefs } from '#lib/prefs.svelte';
@@ -317,21 +318,24 @@
 					</label>
 					<div class="divider my-1"></div>
 					<label class="flex flex-col items-start gap-1">
-						<span class="label-text"
-							>Desired retention: {Math.round(sched.desired_retention * 100)}%</span
-						>
+						<span class="flex w-72 items-baseline justify-between">
+							<span class="label-text">Desired retention</span>
+							<span class="font-display text-xl tabular-nums"
+								>{Math.round(sched.desired_retention * 100)}%</span
+							>
+						</span>
 						<input
 							type="range"
 							min="0.40"
 							max="0.99"
 							step="0.01"
-							class="range w-72 range-sm"
+							class="slim-range w-72"
+							style:--fill="{((sched.desired_retention - 0.4) / 0.59) * 100}%"
 							bind:value={sched.desired_retention}
 						/>
-						<span class="hint"
-							>How likely you are to still know a card when it comes back. Higher means more
-							frequent reviews (default 90%).</span
-						>
+						<span class="flex w-72 justify-between text-xs opacity-65">
+							<span>Fewer reviews</span><span>More reviews</span>
+						</span>
 					</label>
 					{#if preview.length}
 						<p class="text-sm">
@@ -411,27 +415,7 @@
 					<p class="hint">
 						Keeps the side rail collapsed and hides helper text like this line. Tooltips stay.
 					</p>
-					<div class="flex flex-col items-start gap-1">
-						<span class="label-text">Accent colour</span>
-						<div class="flex items-center gap-3">
-							<input
-								type="range"
-								min="0"
-								max="359"
-								class="hue-range range w-72 range-primary [--range-fill:0]"
-								aria-label="Accent hue"
-								bind:value={settings.accent_hue}
-							/>
-							<button
-								type="button"
-								class="btn btn-ghost btn-sm"
-								disabled={settings.accent_hue === 277}
-								onclick={() => settings && (settings.accent_hue = 277)}>Reset</button
-							>
-						</div>
-						<span class="hint">Buttons, links and highlights, light and dark (default indigo).</span
-						>
-					</div>
+					<ColorsEditor bind:settings />
 				{:else if section === 'Editor'}
 					<label class="label cursor-pointer justify-start gap-3">
 						<input type="checkbox" class="toggle" bind:checked={settings.editor.vim} />

@@ -135,6 +135,8 @@ pub struct Settings {
     pub theme: Theme,
     /// OKLCH hue of the primary colour in both themes (277 = indigo).
     pub accent_hue: u32,
+    /// Exact colours the user picked, on top of the theme.
+    pub colors: ColorSettings,
     /// Minimal UI mode: sidebar locked collapsed, helper text hidden (owner ruling 2026-11-12).
     pub minimal_ui: bool,
     pub editor: EditorSettings,
@@ -145,6 +147,28 @@ pub struct Settings {
     pub tags: Vec<String>,
     /// The user's named Library filters (device-local, like all settings).
     pub saved_filters: Vec<SavedFilter>,
+}
+
+/// Light and dark each keep their own colours.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(default)]
+pub struct ColorSettings {
+    pub light: ThemeColors,
+    pub dark: ThemeColors,
+}
+
+/// Hex colours (`#1b1917`); null keeps the theme's own. The UI ignores anything else.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(default)]
+pub struct ThemeColors {
+    /// The page behind the panels.
+    pub background: Option<String>,
+    /// Cards and boxes.
+    pub panel: Option<String>,
+    /// Replaces the hue slider's colour.
+    pub accent: Option<String>,
 }
 
 /// A named Library filter. Empty fields match everything.
@@ -172,6 +196,7 @@ impl Default for Settings {
             media_limits: MediaLimits::default(),
             theme: Theme::System,
             accent_hue: 277,
+            colors: ColorSettings::default(),
             minimal_ui: false,
             editor: EditorSettings::default(),
             sync: SyncSettings::default(),
