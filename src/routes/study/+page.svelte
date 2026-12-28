@@ -393,7 +393,13 @@
 
 				{#if phase === 'prompt'}
 					{#if step.response === 'typed'}
-						<CodeEditor bind:value={typed} {syntax} placeholder="Your answer" onsubmit={reveal} />
+						<CodeEditor
+							bind:value={typed}
+							{syntax}
+							placeholder="Your answer"
+							autofocus
+							onsubmit={reveal}
+						/>
 						<div class="card-actions">
 							<button type="button" class="btn btn-primary" onclick={reveal} disabled={busy}>
 								Submit <kbd class="ml-1 kbd kbd-xs">Ctrl</kbd><kbd class="kbd kbd-xs">↵</kbd>
