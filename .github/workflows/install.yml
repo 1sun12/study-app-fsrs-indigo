@@ -34,6 +34,14 @@ jobs:
           elif command -v xbps-install >/dev/null; then xbps-install -Syu xbps && xbps-install -y bash tar; fi
       - uses: actions/checkout@v4
 
+      - name: Node versions the installer accepts match npm's engine check
+        shell: bash
+        run: |
+          set -euo pipefail
+          . scripts/lib/common.sh; . scripts/lib/deps.sh
+          for v in 22.22.2 24.15.0 26.0.0; do node_ok "$v" || { echo "$v refused"; exit 1; }; done
+          for v in 22.17.0 23.11.0 24.10.0 25.2.0; do if node_ok "$v"; then echo "$v accepted"; exit 1; fi; done
+
       - name: Install
         shell: bash
         run: ./install.sh --yes --no-sync

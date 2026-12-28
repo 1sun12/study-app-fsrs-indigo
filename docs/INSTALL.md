@@ -12,7 +12,7 @@ git clone https://github.com/1sun12/study-app-fsrs-indigo.git indigo && cd indig
 The script:
 
 1. installs the system packages Indigo needs (Tauri's WebKitGTK prerequisites, GStreamer with the H.264/AAC decoder for video, ffmpeg (compresses attached video and audio), git, curl, unzip), asking for your password through `sudo`. Only packages you did not already have are recorded.
-2. installs Rust (rustup, without editing your shell profile) and a private copy of Node.js if yours is missing or older than 22.17, Every download is checked against its published SHA-256.
+2. installs Rust (rustup, without editing your shell profile) and a private copy of Node.js if yours is missing or cannot build Indigo (it needs 22.22.2+, 24.15+ or 26+). Every download is checked against its published SHA-256.
 3. builds Indigo (a few minutes the first time),
 4. installs `~/.local/bin/indigo`, the icon and the applications-menu entry, and offers a Desktop shortcut,
 5. optionally sets up sync: with the GitHub CLI signed in it creates (or reuses) a private repository and offers `gh auth setup-git`; otherwise it asks for the repository URL (see [SYNC.md](SYNC.md)).

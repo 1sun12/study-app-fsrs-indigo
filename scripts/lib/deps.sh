@@ -2,7 +2,6 @@
 # System packages and build tools (SPEC §17 steps 1–3). Only what was missing is installed,
 # and only that is recorded, so --purge-deps never removes something the user already had.
 
-MIN_NODE="22.17.0"
 MIN_RUST="1.90.0"
 DISTRO_FAMILY=""
 
@@ -123,14 +122,24 @@ ensure_rust() {
 	manifest_add "tool rustup $HOME/.cargo"
 }
 
+# node_ok 24.15.0 → true when npm ci accepts that Node. .npmrc sets engine-strict and jsdom needs
+# "^22.22.2 || ^24.15.0 || >=26.0.0", so a single minimum is not enough.
+node_ok() {
+	case "$1" in
+	22.*) version_ge "$1" 22.22.2 ;;
+	24.*) version_ge "$1" 24.15.0 ;;
+	*) version_ge "$1" 26.0.0 ;;
+	esac
+}
+
 # Node for the build only, private to the install directory.
 ensure_node() {
-	if command -v node >/dev/null 2>&1 && version_ge "$(node --version | tr -d v)" "$MIN_NODE"; then
+	if command -v node >/dev/null 2>&1 && node_ok "$(node --version | tr -d v)"; then
 		return
 	fi
 	local dir arch tmp version tarball
 	dir="$(install_dir)/node"
-	if [ -x "$dir/bin/node" ] && version_ge "$("$dir/bin/node" --version | tr -d v)" "$MIN_NODE"; then
+	if [ -x "$dir/bin/node" ] && node_ok "$("$dir/bin/node" --version | tr -d v)"; then
 		PATH="$dir/bin:$PATH"
 		return
 	fi
