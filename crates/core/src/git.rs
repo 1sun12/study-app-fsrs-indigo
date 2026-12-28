@@ -44,7 +44,7 @@ pub fn valid_url(url: &str) -> bool {
 }
 
 pub fn is_available() -> bool {
-    Command::new("git")
+    crate::host::command("git")
         .arg("--version")
         .stdout(Stdio::null())
         .stderr(Stdio::null())
@@ -53,7 +53,7 @@ pub fn is_available() -> bool {
 }
 
 fn command(dir: &Path) -> Command {
-    let mut c = Command::new("git");
+    let mut c = crate::host::command("git");
     c.current_dir(dir)
         .env("GIT_TERMINAL_PROMPT", "0")
         .env("GCM_INTERACTIVE", "never")

@@ -7,6 +7,7 @@ pub mod db;
 pub mod domain;
 pub mod error;
 pub mod git;
+pub mod host;
 pub mod media;
 pub mod pack;
 pub mod planner;

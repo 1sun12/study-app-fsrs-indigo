@@ -5,7 +5,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Read;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 use std::time::{Duration, Instant};
 
 use chrono::{DateTime, Utc};
@@ -158,7 +158,7 @@ const FFMPEG_WALL_CLOCK: Duration = Duration::from_secs(30 * 60);
 const KEY_LIBRARY_COMPRESSED: &str = "media_library_compressed";
 
 pub fn ffmpeg_available() -> bool {
-    Command::new("ffmpeg")
+    crate::host::command("ffmpeg")
         .arg("-version")
         .stdout(Stdio::null())
         .stderr(Stdio::null())
@@ -245,7 +245,7 @@ pub fn compress(src: &Path, work: &Path) -> Result<Option<PathBuf>> {
     args.extend(tail.iter().map(|a| std::ffi::OsStr::new(*a)));
     args.push(out.as_os_str());
 
-    let mut child = Command::new("ffmpeg")
+    let mut child = crate::host::command("ffmpeg")
         .args(&args)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
